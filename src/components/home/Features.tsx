@@ -28,7 +28,7 @@ const features = [
 
 export default function Features() {
   return (
-    <section id='features' className='py-24'>
+    <section id='features' className='bg-[#0A0B14] py-24'>
       <Container>
         <div className='mx-auto max-w-3xl text-center'>
           <span className='rounded-full border border-indigo-500/20 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300'>

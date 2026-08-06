@@ -1,99 +1,128 @@
-import authApi from '../api/auth.api';
-import { setToken, setStoredUser, clearAuthStorage } from '../utils/storage';
-import type {
-  LoginPayload,
-  RegisterPayload,
-  VerifyEmailPayload,
-  ForgotPasswordPayload,
-  ResetPasswordPayload,
-  ChangePasswordPayload,
-  AuthResponse,
-} from '../types/auth';
+        // <-- Add this temporary line
+const BASE_URL = import.meta.env.VITE_API_URL ?? "";
 
-function extractMessage(error: unknown): string {
-  if (
-    error &&
-    typeof error === 'object' &&
-    'response' in error &&
-    (error as { response?: { data?: { message?: string } } }).response?.data?.message
-  ) {
-    return (error as { response: { data: { message: string } } }).response.data.message;
+async function request<T>(
+  path: string,
+  method: string,
+  body?: unknown,
+  auth = false
+): Promise<T> {
+  const headers: HeadersInit = { "Content-Type": "application/json" };
+
+  if (auth) {
+    const token = localStorage.getItem("token");
+    if (token) headers["Authorization"] = `Bearer ${token}`;
   }
-  return 'Something went wrong. Please try again.';
+
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method,
+    headers,
+    credentials: "include",
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message ?? `Request failed: ${res.status}`);
+  }
+
+  const text = await res.text();
+  return text ? JSON.parse(text) : ({} as T);
 }
 
-const authService = {
-  async login(payload: LoginPayload): Promise<AuthResponse> {
-    try {
-      const { data } = await authApi.login(payload);
-      if (!data.data) throw new Error(data.message);
-      setToken(data.data.token);
-      setStoredUser(data.data.user);
-      return data.data;
-    } catch (err) {
-      throw new Error(extractMessage(err));
-    }
-  },
+export interface AuthResponse {
+  token?: string;
+  message?: string;
+  success?: boolean;
+  result?: {
+    name?: string;
+    email?: string;
+    verified?: boolean;
+    createdAt?: string;
+}
+}
+/** POST /api/auth/signup — backend only uses email + password */
+export const signup = (name: string, email: string, password: string) =>
+  request<AuthResponse>("/api/auth/signup", "POST", { name, email, password });
 
-  async register(payload: RegisterPayload): Promise<AuthResponse> {
-    try {
-      const { data } = await authApi.register(payload);
-      if (!data.data) throw new Error(data.message);
-      return data.data;
-    } catch (err) {
-      throw new Error(extractMessage(err));
-    }
-  },
+/** POST /api/auth/signin */
+export const signin = (email: string, password: string) =>
+  request<AuthResponse>("/api/auth/signin", "POST", { email, password });
 
-  async verifyEmail(payload: VerifyEmailPayload): Promise<string> {
-    try {
-      const { data } = await authApi.verifyEmail(payload);
-      return data.message;
-    } catch (err) {
-      throw new Error(extractMessage(err));
-    }
-  },
+/** POST /api/auth/signout */
+export const signout = () =>
+  request<AuthResponse>("/api/auth/signout", "POST", undefined, true);
 
-  async resendVerification(email: string): Promise<string> {
-    try {
-      const { data } = await authApi.resendVerification(email);
-      return data.message;
-    } catch (err) {
-      throw new Error(extractMessage(err));
-    }
-  },
+/** PATCH /api/auth/send-verification-code — backend needs email in body */
+export const sendVerificationCode = (email: string) =>
+  request<AuthResponse>("/api/auth/send-verification-code", "PATCH", { email }, true);
 
-  async forgotPassword(payload: ForgotPasswordPayload): Promise<string> {
-    try {
-      const { data } = await authApi.forgotPassword(payload);
-      return data.message;
-    } catch (err) {
-      throw new Error(extractMessage(err));
-    }
-  },
+/** PATCH /api/auth/verify-user — backend expects email + providedCode */
+export const verifyUser = (email: string, providedCode: string) =>
+  request<AuthResponse>("/api/auth/verify-user", "PATCH", { email, providedCode }, true);
 
-  async resetPassword(payload: ResetPasswordPayload): Promise<string> {
-    try {
-      const { data } = await authApi.resetPassword(payload);
-      return data.message;
-    } catch (err) {
-      throw new Error(extractMessage(err));
-    }
-  },
+/** PATCH /api/auth/change-password */
+export const changePassword = (oldPassword: string, newPassword: string) =>
+  request<AuthResponse>("/api/auth/change-password", "PATCH", { oldPassword, newPassword }, true);
 
-  async changePassword(payload: ChangePasswordPayload): Promise<string> {
-    try {
-      const { data } = await authApi.changePassword(payload);
-      return data.message;
-    } catch (err) {
-      throw new Error(extractMessage(err));
-    }
-  },
+/** PATCH /api/auth/forgot-password */
+export const forgotPassword = (email: string) =>
+  request<AuthResponse>("/api/auth/forgot-password", "PATCH", { email });
 
-  logout(): void {
-    authApi.logout().catch(() => {});
-    clearAuthStorage();
-  },
+/** PATCH /api/auth/reset-password — backend expects email + providedCode + newPassword */
+export const resetPassword = (email: string, providedCode: string, newPassword: string) =>
+  request<AuthResponse>("/api/auth/reset-password", "PATCH", { email, providedCode, newPassword });
+
+/** GET current user profile */
+export const getCurrentUser = async () => {
+  const token = localStorage.getItem("token");
+  if (!token) throw new Error("No authentication token");
+
+  const res = await fetch(`${BASE_URL}/api/auth/me`, {
+    method: "GET",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message ?? `Failed to fetch user: ${res.status}`);
+  }
+
+  const data = await res.json();
+  return data.user || data;   // Change to data if your backend doesn't use .user wrapper
 };
+
+const authService = {
+  signup, signin, signout,
+  sendVerificationCode, verifyUser,
+  changePassword, forgotPassword, resetPassword,
+};
+
+/** GET /api/auth/me — Get current user profile */
+// export const getCurrentUser = async () => {
+//   const token = localStorage.getItem("token");
+//   if (!token) throw new Error("No token");
+
+//   const res = await fetch(`${BASE_URL}/api/auth/me`, {
+//     method: "GET",
+//     headers: {
+//       "Authorization": `Bearer ${token}`,
+//       "Content-Type": "application/json",
+//     },
+//     credentials: "include",
+//   });
+
+//   if (!res.ok) {
+//     const err = await res.json().catch(() => ({}));
+//     throw new Error(err.message ?? "Failed to fetch user");
+//   }
+
+//   const data = await res.json();
+//   return data.user || data;   // adjust based on your backend response shape
+// };
 
 export default authService;

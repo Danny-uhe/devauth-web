@@ -5,7 +5,7 @@ import SectionLabel from './sectionLabel';
 
 export default function DeveloperShowcase() {
   return (
-    <section className='relative mt-20'>
+    <section className='bg-[#0A0B14] py-24'>
       <Container>
         {/* Heading */}
 

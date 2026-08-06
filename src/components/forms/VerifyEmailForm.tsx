@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { FiCheckCircle } from 'react-icons/fi';
 import OtpInput from '../ui/OtpInput';
 import Button from '../ui/Button';
-import authService from '../../services/auth.service';
+import { verifyUser, sendVerificationCode } from '../../services/auth.service'; // ✅ named imports
 import { ROUTES } from '../../utils/constants';
 
 export default function VerifyEmailForm() {
@@ -31,19 +31,24 @@ export default function VerifyEmailForm() {
     setCodeError('');
     setVerifying(true);
     try {
-      await authService.verifyEmail({ email, code });
+      const data = await verifyUser(email, code);
+      if (data.token) {
+        localStorage.setItem('token', data.token); // ✅ store new token
+      }
       setVerified(true);
       toast.success('Email verified!');
       setTimeout(() => navigate(ROUTES.LOGIN), 2000);
     } catch (err) {
       setCodeError(err instanceof Error ? err.message : 'Invalid code');
-    } finally { setVerifying(false); }
+    } finally {
+      setVerifying(false);
+    }
   };
 
   const handleResend = async () => {
     setResending(true);
     try {
-      await authService.resendVerification(email);
+      await sendVerificationCode(email); // ✅ use sendVerificationCode directly
       toast.success('New code sent!');
       startCountdown(60);
     } catch (err) {

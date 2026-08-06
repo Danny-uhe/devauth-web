@@ -5,6 +5,7 @@ import { ROUTES } from '../utils/constants';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
 import SignUp from '../pages/SignUp';
+import SendVerification from '../pages/SendVerification'; // ✅ add import
 import VerifyUser from '../pages/VerifyUser';
 import ForgotPassword from '../pages/ForgortenPassword';
 import ResetPassword from '../pages/ResetPassword';
@@ -19,6 +20,7 @@ export default function AppRoutes() {
       <Route path={ROUTES.HOME} element={<Home />} />
       <Route path={ROUTES.LOGIN} element={<Login />} />
       <Route path={ROUTES.SIGNUP} element={<SignUp />} />
+      <Route path={ROUTES.SEND_VERIFICATION} element={<SendVerification />} /> {/* ✅ add route */}
       <Route path={ROUTES.VERIFY_USER} element={<VerifyUser />} />
       <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
       <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />

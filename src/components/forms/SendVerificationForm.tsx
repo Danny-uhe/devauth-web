@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiMail, FiCheckCircle } from 'react-icons/fi';
 import toast from 'react-hot-toast';
-import authService from '../../services/auth.service';
+import { sendVerificationCode } from "../../services/auth.service";
 import { ROUTES } from '../../utils/constants';
 import Button from '../ui/Button';
 
@@ -12,16 +12,16 @@ export default function SendVerificationForm({ email }: SendVerificationFormProp
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
 
-  const handleSend = async () => {
-    setSending(true);
-    try {
-      await authService.resendVerification(email);
-      setSent(true);
-      toast.success('Verification code sent!');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to send code');
-    } finally { setSending(false); }
-  };
+ const handleSend = async () => {
+  setSending(true);
+  try {
+    await sendVerificationCode(email); // ✅ pass email
+    setSent(true);
+    toast.success('Verification code sent!');
+  } catch (err) {
+    toast.error(err instanceof Error ? err.message : 'Failed to send code');
+  } finally { setSending(false); }
+};
 
   return (
     <div className='w-full max-w-[420px]'>

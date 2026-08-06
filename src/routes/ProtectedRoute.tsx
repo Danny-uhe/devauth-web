@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from "../context/AuthContext";
 import { ROUTES } from '../utils/constants';
 import { Loader } from '../components/ui';
 

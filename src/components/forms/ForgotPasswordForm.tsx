@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { FiMail, FiCheckCircle } from 'react-icons/fi';
 import { forgotPasswordSchema, type ForgotPasswordFormValues } from '../../schemas/forgotPassword.schema';
-import authService from '../../services/auth.service';
+import { forgotPassword } from '../../services/auth.service'; // ✅ relative path
 import { ROUTES } from '../../utils/constants';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
@@ -18,7 +18,7 @@ export default function ForgotPasswordForm() {
 
   const onSubmit = async (values: ForgotPasswordFormValues) => {
     try {
-      await authService.forgotPassword(values);
+      await forgotPassword(values.email); // ✅ call directly, pass email string
       setSentTo(values.email);
       toast.success('Reset code sent!');
     } catch (err) {

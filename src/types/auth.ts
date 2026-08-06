@@ -14,11 +14,10 @@ export interface LoginPayload {
   rememberMe?: boolean;
 }
 
-export interface RegisterPayload {
-  fullName: string;
+export interface SignupPayload {
+  name: string;
   email: string;
   password: string;
-  confirmPassword: string;
 }
 
 export interface VerifyEmailPayload {
@@ -57,7 +56,7 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
+  register: (payload: SignupPayload) => Promise<void>;
   logout: () => void;
   setUser: (user: User) => void;
 }

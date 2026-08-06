@@ -4,7 +4,7 @@ const companies = ['Google', 'Microsoft', 'GitHub', 'Vercel', 'Cloudflare'];
 
 export default function TrustedBy() {
   return (
-    <section className='border-b border-slate-800 py-20'>
+    <section className='border-b border-slate-800 bg-[#0A0B14] py-20'>
       <Container>
         <p className='text-center text-sm upperCase tracking-[0.25em] text-slate-500'>
           TRUSTED BY ENGINEERING TEAMS WORLDWIDE

@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { resetPasswordSchema, type ResetPasswordFormValues } from '../../schemas/resetPassword.schema';
-import authService from '../../services/auth.service';
+import { resetPassword } from '../../services/auth.service';
 import { ROUTES } from '../../utils/constants';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
@@ -36,7 +36,8 @@ export default function ResetPasswordForm() {
   const onSubmit = async (values: ResetPasswordFormValues) => {
     if (values.code.length < 6) { setCodeError('Please enter all 6 digits'); return; }
     try {
-      await authService.resetPassword(values);
+      // ✅ use named import with correct args matching backend: email, providedCode, newPassword
+      await resetPassword(values.email, values.code, values.newPassword);
       toast.success('Password reset! Please sign in.');
       navigate(ROUTES.LOGIN);
     } catch (err) {

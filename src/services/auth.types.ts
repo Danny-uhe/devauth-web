@@ -2,7 +2,7 @@
 export type {
   User,
   LoginPayload,
-  RegisterPayload,
+  SignupPayload,
   VerifyEmailPayload,
   ForgotPasswordPayload,
   ResetPasswordPayload,

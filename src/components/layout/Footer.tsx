@@ -3,7 +3,7 @@ import Logo from '../branding/Logo';
 
 export default function Footer() {
   return (
-    <footer className='border-t border-slate-800 py-16'>
+    <footer className='border-t border-slate-800 bg-[#0A0B14] py-16'>
       <Container>
         <div className='grid gap-12 md:grid-cols-4'>
           {/* Brand */}

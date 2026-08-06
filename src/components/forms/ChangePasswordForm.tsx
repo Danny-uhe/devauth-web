@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { FiCheckCircle } from 'react-icons/fi';
 import { changePasswordSchema, type ChangePasswordFormValues } from '../../schemas/changePassword.schema';
-import authService from '../../services/auth.service';
+import { changePassword } from '../../services/auth.service';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import PasswordStrength from '../ui/PasswordStrength';
@@ -19,7 +19,8 @@ export default function ChangePasswordForm() {
 
   const onSubmit = async (values: ChangePasswordFormValues) => {
     try {
-      await authService.changePassword(values);
+      // ✅ named import, backend expects oldPassword + newPassword
+      await changePassword(values.currentPassword, values.newPassword);
       setSuccess(true);
       toast.success('Password updated!');
       reset();

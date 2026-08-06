@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FaGithub, FaGoogle, FaDiscord } from 'react-icons/fa';
 import { loginSchema, type LoginFormValues } from '../../schemas/login.schema';
-import { useAuth } from '../../hooks/useAuth';
+import { useAuth } from "../../context/AuthContext";
 import { ROUTES } from '../../utils/constants';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
@@ -16,15 +16,15 @@ export default function LoginForm() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } =
     useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
 
-  const onSubmit = async (values: LoginFormValues) => {
-    try {
-      await login(values);
-      toast.success('Welcome back!');
-      navigate(ROUTES.DASHBOARD);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Login failed');
-    }
-  };
+    const onSubmit = async (values: LoginFormValues) => {
+      try {
+        await login({ email: values.email, password: values.password }); // ← must be exactly this
+        toast.success('Welcome back!');
+        navigate(ROUTES.DASHBOARD);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Login failed');
+      }
+    };
 
   return (
     <div className='w-full max-w-[420px]'>

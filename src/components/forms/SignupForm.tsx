@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FaGithub, FaGoogle, FaDiscord } from 'react-icons/fa';
 import { signupSchema, type SignupFormValues } from '../../schemas/signup.schema';
-import { useAuth } from '../../hooks/useAuth';
+import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../utils/constants';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
@@ -19,15 +19,16 @@ export default function SignupForm() {
 
   const passwordValue = watch('password', '');
 
-  const onSubmit = async (values: SignupFormValues) => {
-    try {
-      await registerUser(values);
-      toast.success('Account created! Please verify your email.');
-      navigate(ROUTES.SIGNUP, { state: { pendingVerification: true, email: values.email } });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Registration failed');
-    }
-  };
+ const onSubmit = async (values: SignupFormValues) => {
+  try {
+   await registerUser(values.fullName, values.email, values.password);
+    toast.success('Account created! Please verify your email.');
+    // ✅ after signup, go to send verification page
+navigate(ROUTES.SEND_VERIFICATION, { state: { email: values.email } });
+  } catch (err) {
+    toast.error(err instanceof Error ? err.message : 'Registration failed');
+  }
+};
 
   return (
     <div className='w-full max-w-[420px]'>
